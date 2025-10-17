@@ -1,3 +1,4 @@
+import numpy as np
 from collections.abc import Callable
 
 
@@ -56,22 +57,33 @@ class Solver:
         best_individual = self._find_best_individual(self._populations[0])
 
         for iteration in range(self._max_iterations):
-            new_population = self._reproduce(self._populations[iteration])
-            new_population = self._mutate_and_crossover(new_population)
+            reproduced_population = self._reproduce(self._populations[iteration])
+            crossover_population = self._crossover(reproduced_population)
+            mutated_population = self._mutate(crossover_population)
 
-            new_population.calculate_scores(self._fitness_function)
-            new_best_individual = self._find_best_individual(self._populations[iteration])
+            mutated_population.calculate_scores(self._fitness_function)
+            new_best_individual = self._find_best_individual(mutated_population)
 
             if new_best_individual.score > best_individual.score:
                 best_individual = new_best_individual
 
-            self._populations.append(new_population)
+            self._populations.append(mutated_population)
 
     def _find_best_individual(self, population: Population) -> Individual:
         return max(population.individuals, key=lambda individual: individual.score)
 
     def _reproduce(self, population: Population) -> Population:
+        scores = np.array(population.get_scores())
+        scores_sum = np.sum(scores)
+        probabilities = scores / scores_sum
+
+        reproduced_individuals = np.random.choice(population.individuals,
+                                                  population.size, p=probabilities)
+
+        return Population(reproduced_individuals.tolist())
+
+    def _crossover(self, population: Population) -> Population:
         pass
 
-    def _mutate_and_crossover(self, population: Population) -> Population:
+    def _mutate(self, population: Population) -> Population:
         pass
