@@ -33,6 +33,9 @@ class Population:
     def size(self) -> int:
         return self._size
 
+    def get_scores(self):
+        return [individual.score for individual in self._individuals]
+
     def calculate_scores(self, fitness_function: Callable):
         for individual in self.individuals:
             individual.calculate_score(fitness_function)
@@ -42,15 +45,33 @@ class Solver:
     def __init__(self, starting_population: Population,
                  mutation_probability: float, crossover_probability: float,
                  max_iterations: int, fitness_function: Callable):
-        self.populations = [starting_population]
-        self.mutation_probability = mutation_probability
-        self.crossover_probability = crossover_probability
-        self.max_iterations = max_iterations
-        self.fitness_function = fitness_function
+        self._populations = [starting_population]
+        self._mutation_probability = mutation_probability
+        self._crossover_probability = crossover_probability
+        self._max_iterations = max_iterations
+        self._fitness_function = fitness_function
 
     def solve(self):
-        self.populations[0].calculate_scores()
-        best_individual = self.find_best_individual(self.populations[0])
+        self._populations[0].calculate_scores()
+        best_individual = self._find_best_individual(self._populations[0])
 
-    def find_best_individual(self, population: Population) -> Individual:
+        for iteration in range(self._max_iterations):
+            new_population = self._reproduce(self._populations[iteration])
+            new_population = self._mutate_and_crossover(new_population)
+
+            new_population.calculate_scores(self._fitness_function)
+            new_best_individual = self._find_best_individual(self._populations[iteration])
+
+            if new_best_individual.score > best_individual.score:
+                best_individual = new_best_individual
+
+            self._populations.append(new_population)
+
+    def _find_best_individual(self, population: Population) -> Individual:
         return max(population.individuals, key=lambda individual: individual.score)
+
+    def _reproduce(self, population: Population) -> Population:
+        pass
+
+    def _mutate_and_crossover(self, population: Population) -> Population:
+        pass
