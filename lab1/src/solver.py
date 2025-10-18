@@ -46,18 +46,18 @@ class Solver:
     def __init__(self, starting_population: Population,
                  crossover_probability: float, mutation_probability: float,
                  max_iterations: int, fitness_function: Callable):
-        self._populations = [starting_population]
+        self._population = starting_population
         self._crossover_probability = crossover_probability
         self._mutation_probability = mutation_probability
         self._max_iterations = max_iterations
         self._fitness_function = fitness_function
 
     def solve(self) -> Individual:
-        self._populations[0].calculate_scores(self._fitness_function)
-        best_individual = self._find_best_individual(self._populations[0])
+        self._population.calculate_scores(self._fitness_function)
+        best_individual = self._find_best_individual(self._population)
 
         for iteration in range(self._max_iterations):
-            reproduced_population = self._reproduce(self._populations[iteration])
+            reproduced_population = self._reproduce(self._population)
             crossover_population = self._crossover(reproduced_population)
             mutated_population = self._mutate(crossover_population)
 
@@ -67,7 +67,8 @@ class Solver:
             if new_best_individual.score > best_individual.score:
                 best_individual = new_best_individual
 
-            self._populations.append(mutated_population)
+            self._population = mutated_population
+            print(f"{iteration + 1} / {self._max_iterations}")
 
         return best_individual
 
@@ -118,8 +119,8 @@ class Solver:
         individuals = population.individuals
 
         for individual in individuals:
-            for gene in individual.chromosome:
+            for index in range(len(individual.chromosome)):
                 if np.random.random() < self._mutation_probability:
-                    gene = 1 if gene == 0 else 0
+                    individual.chromosome[index] = 1 if individual.chromosome[index] == 0 else 0
 
         return Population(individuals)
