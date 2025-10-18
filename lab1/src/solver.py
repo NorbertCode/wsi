@@ -3,12 +3,12 @@ from collections.abc import Callable
 
 
 class Individual:
-    def __init__(self, chromosome: list[int]):
+    def __init__(self, chromosome: np.ndarray):
         self._chromosome = chromosome
         self._score = None
 
     @property
-    def chromosome(self) -> list[int]:
+    def chromosome(self) -> np.ndarray:
         return self._chromosome
 
     @property
@@ -44,16 +44,16 @@ class Population:
 
 class Solver:
     def __init__(self, starting_population: Population,
-                 mutation_probability: float, crossover_probability: float,
+                 crossover_probability: float, mutation_probability: float,
                  max_iterations: int, fitness_function: Callable):
         self._populations = [starting_population]
-        self._mutation_probability = mutation_probability
         self._crossover_probability = crossover_probability
+        self._mutation_probability = mutation_probability
         self._max_iterations = max_iterations
         self._fitness_function = fitness_function
 
-    def solve(self):
-        self._populations[0].calculate_scores()
+    def solve(self) -> Individual:
+        self._populations[0].calculate_scores(self._fitness_function)
         best_individual = self._find_best_individual(self._populations[0])
 
         for iteration in range(self._max_iterations):
@@ -68,6 +68,8 @@ class Solver:
                 best_individual = new_best_individual
 
             self._populations.append(mutated_population)
+
+        return best_individual
 
     def _find_best_individual(self, population: Population) -> Individual:
         return max(population.individuals, key=lambda individual: individual.score)
@@ -103,8 +105,8 @@ class Solver:
 
             slice_idx = np.random.randint(0, len(parent_chromosomes[0]))
             child_chromosomes = (
-                parent_chromosomes[0][:slice_idx] + parent_chromosomes[1][slice_idx:],
-                parent_chromosomes[1][:slice_idx] + parent_chromosomes[0][slice_idx:]
+                np.concatenate((parent_chromosomes[0][:slice_idx], parent_chromosomes[1][slice_idx:])),
+                np.concatenate((parent_chromosomes[1][:slice_idx], parent_chromosomes[0][slice_idx:]))
             )
 
             crossover_individuals.append(Individual(child_chromosomes[0]))
@@ -113,4 +115,11 @@ class Solver:
         return Population(crossover_individuals)
 
     def _mutate(self, population: Population) -> Population:
-        pass
+        individuals = population.individuals
+
+        for individual in individuals:
+            for gene in individual.chromosome:
+                if np.random.random() < self._mutation_probability:
+                    gene = 1 if gene == 0 else 0
+
+        return Population(individuals)
