@@ -34,8 +34,8 @@ class Population:
     def size(self) -> int:
         return self._size
 
-    def get_scores(self):
-        return [individual.score for individual in self._individuals]
+    def get_scores(self) -> np.ndarray:
+        return np.array([individual.score for individual in self._individuals])
 
     def calculate_scores(self, fitness_function: Callable):
         for individual in self.individuals:
@@ -73,17 +73,44 @@ class Solver:
         return max(population.individuals, key=lambda individual: individual.score)
 
     def _reproduce(self, population: Population) -> Population:
-        scores = np.array(population.get_scores())
+        scores = population.get_scores()
         scores_sum = np.sum(scores)
         probabilities = scores / scores_sum
 
         reproduced_individuals = np.random.choice(population.individuals,
                                                   population.size, p=probabilities)
 
-        return Population(reproduced_individuals.tolist())
+        return Population(reproduced_individuals)
 
     def _crossover(self, population: Population) -> Population:
-        pass
+        crossover_individuals = []
+        np.random.shuffle(population.individuals)
+
+        # If size of population is odd just add the last individual
+        if population.size % 2 != 0:
+            crossover_individuals.append(population.individuals[-1])
+
+        for i in range(0, population.size - 1, 2):  # -1 to avoid errors when odd
+            if np.random.random() >= self._crossover_probability:
+                crossover_individuals.append(population.individuals[i])
+                crossover_individuals.append(population.individuals[i + 1])
+                continue
+
+            parent_chromosomes = (
+                population.individuals[i].chromosome,
+                population.individuals[i + 1].chromosome
+            )
+
+            slice_idx = np.random.randint(0, len(parent_chromosomes[0]))
+            child_chromosomes = (
+                parent_chromosomes[0][:slice_idx] + parent_chromosomes[1][slice_idx:],
+                parent_chromosomes[1][:slice_idx] + parent_chromosomes[0][slice_idx:]
+            )
+
+            crossover_individuals.append(Individual(child_chromosomes[0]))
+            crossover_individuals.append(Individual(child_chromosomes[1]))
+
+        return Population(crossover_individuals)
 
     def _mutate(self, population: Population) -> Population:
         pass
