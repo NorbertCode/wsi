@@ -100,6 +100,7 @@ class Solver:
             crossover_individuals.append(population.individuals[-1])
 
         for i in range(0, population.size - 1, 2):  # -1 to avoid errors when odd
+            # Don't crossover if the random number >= crossover probability
             if np.random.random() >= self._crossover_probability:
                 crossover_individuals.append(population.individuals[i])
                 crossover_individuals.append(population.individuals[i + 1])

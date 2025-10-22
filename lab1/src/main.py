@@ -6,27 +6,69 @@ import plotter as plot
 GENES_IN_CHROMOSOME = 400
 
 POPULATION_SIZE = 100
-CROSSOVER_PROBABILITY = 0.8
-MUTATION_PROBABILITY = 1 / 400
-MAX_ITERATIONS = 50
+MAX_ITERATIONS = 100
 
-EXPERIMENTS = 5
+START_CROSSOVER_PROBABILITY = 0.5
+END_CROSSOVER_PROBABILITY = 0.9
+CROSSOVER_STEP = 0.1
 
-if __name__ == "__main__":
-    plotter = plot.Plotter()
+START_MUTATION_PROBABILITY = 0.001
+END_MUTATION_PROBABILITY = 0.005
+MUTATION_STEP = 0.001
 
-    for _ in range(EXPERIMENTS):
+EXPERIMENT_TRIES = 10
+
+
+def run_experiment(plotter: plot.Plotter, experiment_name: str,
+                   crossover_probability: float, mutation_probability: float):
+    """
+    Run a single experiment multiple (defined by EXPERIMENT_TRIES) times
+
+    Needs a reference to the plotter, the name of the experiment (for the plot)
+    and hiperparameters
+    """
+    plotter.start_new_experiment(experiment_name)
+
+    for _ in range(EXPERIMENT_TRIES):
+        # Generate a new random population and run a solve
         individuals = util.generate_random_individuals(POPULATION_SIZE, GENES_IN_CHROMOSOME)
         starting_population = slv.Population(individuals)
 
         solver = slv.Solver(starting_population,
-                            CROSSOVER_PROBABILITY,
-                            MUTATION_PROBABILITY,
+                            crossover_probability,
+                            mutation_probability,
                             MAX_ITERATIONS,
                             sim.calc_target,
                             plotter.add_iteration_data)
 
-        best_individual = solver.solve()
-        best_path = sim.calc_path(best_individual.chromosome)
+        solver.solve()
 
     plotter.plot_score_fill()
+
+
+if __name__ == "__main__":
+    plotter = plot.Plotter()
+
+    crossover_probability = START_CROSSOVER_PROBABILITY
+    mutation_probability = START_MUTATION_PROBABILITY
+
+    # Crossover experiments
+    while crossover_probability <= END_CROSSOVER_PROBABILITY:
+        name = f"Crossover: {round(crossover_probability * 100)}%"
+        run_experiment(plotter, name, crossover_probability, mutation_probability)
+
+        crossover_probability += CROSSOVER_STEP
+
+    plotter.plot_experiment_boxplot("Crossover")
+
+    crossover_probability = START_CROSSOVER_PROBABILITY  # Reset crossover
+    plotter.clear_experiments()
+
+    # Mutation experiments
+    while mutation_probability <= END_MUTATION_PROBABILITY:
+        name = f"Mutation: 0.{round(mutation_probability * 1000)}%"
+        run_experiment(plotter, name, crossover_probability, mutation_probability)
+
+        mutation_probability += MUTATION_STEP
+
+    plotter.plot_experiment_boxplot("Mutation")
