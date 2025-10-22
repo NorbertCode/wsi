@@ -1,5 +1,6 @@
 from matplotlib import pyplot as plt
 from dataclasses import dataclass
+import numpy as np
 
 
 @dataclass
@@ -19,11 +20,20 @@ class Plotter:
 
         self.log_iteration(iteration_number, score)
 
-    def plot_score_progression(self, experiment_index: int):
-        x_values = list(range(len(self._iterations)))
-        y_values = [i.scores[experiment_index] for i in self._iterations]
+    def clear_experiments(self):
+        self._iterations.clear()
 
-        plt.plot(x_values, y_values)
+    def plot_score_fill(self):
+        x_values = list(range(len(self._iterations)))
+
+        min_y_values = [min(i.scores) for i in self._iterations]
+        max_y_values = [max(i.scores) for i in self._iterations]
+
+        index_of_best = np.argmax(self._iterations[-1].scores)
+        best_y_values = [i.scores[index_of_best] for i in self._iterations]
+
+        plt.plot(x_values, best_y_values)
+        plt.fill_between(x_values, min_y_values, max_y_values, alpha=0.3)
         plt.show()
 
     @staticmethod
