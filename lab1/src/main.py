@@ -1,6 +1,6 @@
+import numpy as np
 import simulation as sim
 import solver as slv
-import utility as util
 import plotter as plot
 
 GENES_IN_CHROMOSOME = 400
@@ -21,6 +21,16 @@ MUTATION_STEP = 0.001
 EXPERIMENT_TRIES = 10
 
 
+def generate_random_individuals(amount: int, genes: int) -> list[slv.Individual]:
+    individuals = []
+    for _i in range(amount):
+        chromosome = []
+        for _j in range(genes):
+            chromosome.append(np.random.randint(2))
+        individuals.append(slv.Individual(np.array(chromosome)))
+    return individuals
+
+
 def run_experiment(plotter: plot.Plotter, experiment_name: str,
                    crossover_probability: float, mutation_probability: float):
     """
@@ -33,7 +43,7 @@ def run_experiment(plotter: plot.Plotter, experiment_name: str,
 
     for _ in range(EXPERIMENT_TRIES):
         # Generate a new random population and run a solve
-        individuals = util.generate_random_individuals(POPULATION_SIZE, GENES_IN_CHROMOSOME)
+        individuals = generate_random_individuals(POPULATION_SIZE, GENES_IN_CHROMOSOME)
         starting_population = slv.Population(individuals)
 
         solver = slv.Solver(starting_population,
