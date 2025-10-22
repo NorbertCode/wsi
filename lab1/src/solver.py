@@ -46,12 +46,14 @@ class Population:
 class Solver:
     def __init__(self, starting_population: Population,
                  crossover_probability: float, mutation_probability: float,
-                 max_iterations: int, fitness_function: Callable):
+                 max_iterations: int, fitness_function: Callable,
+                 iteration_data_function: Callable):
         self._population = starting_population
         self._crossover_probability = crossover_probability
         self._mutation_probability = mutation_probability
         self._max_iterations = max_iterations
         self._fitness_function = fitness_function
+        self._iteration_data_function = iteration_data_function
 
     def solve(self) -> Individual:
         self._population.calculate_scores(self._fitness_function)
@@ -69,7 +71,8 @@ class Solver:
                 best_individual = copy(new_best_individual)
 
             self._population = mutated_population
-            print(f"{iteration + 1} / {self._max_iterations}, {best_individual.score}")
+
+            self._iteration_data_function(iteration, best_individual.score)
 
         return best_individual
 
@@ -109,8 +112,10 @@ class Solver:
 
             slice_idx = np.random.randint(0, len(parent_chromosomes[0]))
             child_chromosomes = (
-                np.concatenate((parent_chromosomes[0][:slice_idx], parent_chromosomes[1][slice_idx:])),
-                np.concatenate((parent_chromosomes[1][:slice_idx], parent_chromosomes[0][slice_idx:]))
+                np.concatenate((parent_chromosomes[0][:slice_idx],
+                                parent_chromosomes[1][slice_idx:])),
+                np.concatenate((parent_chromosomes[1][:slice_idx],
+                                parent_chromosomes[0][slice_idx:]))
             )
 
             crossover_individuals.append(Individual(child_chromosomes[0]))
