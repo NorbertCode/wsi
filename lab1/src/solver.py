@@ -1,4 +1,5 @@
 import numpy as np
+from copy import copy
 from collections.abc import Callable
 
 
@@ -65,10 +66,10 @@ class Solver:
             new_best_individual = self._find_best_individual(mutated_population)
 
             if new_best_individual.score > best_individual.score:
-                best_individual = new_best_individual
+                best_individual = copy(new_best_individual)
 
             self._population = mutated_population
-            print(f"{iteration + 1} / {self._max_iterations}")
+            print(f"{iteration + 1} / {self._max_iterations}, {best_individual.score}")
 
         return best_individual
 
@@ -77,8 +78,10 @@ class Solver:
 
     def _reproduce(self, population: Population) -> Population:
         scores = population.get_scores()
-        scores_sum = np.sum(scores)
-        probabilities = scores / scores_sum
+        min_score = np.min(scores)
+        shifted = scores - min_score
+        total = np.sum(shifted)
+        probabilities = shifted / total
 
         reproduced_individuals = np.random.choice(population.individuals,
                                                   population.size, p=probabilities)
