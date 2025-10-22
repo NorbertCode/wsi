@@ -37,7 +37,7 @@ class Plotter:
 
         self.log_iteration(iteration_number, score)
 
-    def plot_score_fill(self):
+    def plot_score_fill(self, additional_info: str):
         x_values = list(range(len(self._experiments[-1].iterations)))
 
         min_y_values = [min(i.scores) for i in self._experiments[-1].iterations]
@@ -49,27 +49,27 @@ class Plotter:
         plt.plot(x_values, best_y_values)
         plt.fill_between(x_values, min_y_values, max_y_values, alpha=0.3)
 
-        plt.title(f"Score progression for {self._experiments[-1].name}")
+        plt.title(f"Score progression for {self._experiments[-1].name}, {additional_info}")
         plt.xlabel("Iteration")
         plt.ylabel("Score")
 
-        experiment_name = self._experiments[-1].name
+        experiment_name = f"{self._experiments[-1].name} {additional_info}"
 
         self.save_plot(experiment_name)
-        self.save_score(experiment_name, max(self._experiments[-1].iterations[-1].scores))
+        self.save_score(experiment_name, self._experiments[-1].iterations[-1].scores)
         plt.close()
 
-    def plot_experiment_boxplot(self, name: str):
+    def plot_experiment_boxplot(self, name: str, additional_info: str):
         end_values = [experiment.iterations[-1].scores for experiment in self._experiments]
 
         plt.boxplot(end_values, showfliers=False)
 
         plt.xticks(list(range(1, len(self._experiments) + 1)),
                    [experiment.name for experiment in self._experiments])
-        plt.title(f"Boxplot for {name}")
+        plt.title(f"Boxplot for {name}, {additional_info}")
         plt.ylabel("Score")
 
-        self.save_plot(name)
+        self.save_plot(f"{name} {additional_info}")
         plt.close()
 
     def save_plot(self, name: str):
@@ -78,12 +78,13 @@ class Plotter:
 
         plt.savefig(path / "plot.png")
 
-    def save_score(self, name, score):
+    def save_score(self, name: str, scores: list[int]):
         path = Path(f"results/{name}/")
         path.mkdir(exist_ok=True, parents=True)
 
         with Path.open(path / "score.txt", "w") as file:
-            file.write(f"Best score: {str(score)}")
+            text = "\n".join([f"{str(score)}" for score in scores])
+            file.write(text)
 
     @staticmethod
     def log_iteration(iteration_number, score):

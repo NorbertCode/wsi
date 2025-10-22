@@ -8,11 +8,13 @@ GENES_IN_CHROMOSOME = 400
 POPULATION_SIZE = 100
 MAX_ITERATIONS = 100
 
+DEFAULT_CROSSOVER_PROBABILITY = 0.8
 START_CROSSOVER_PROBABILITY = 0.5
 END_CROSSOVER_PROBABILITY = 0.9
 CROSSOVER_STEP = 0.1
 
-START_MUTATION_PROBABILITY = 0.001
+DEFAULT_MUTATION_PROBABILITY = 0.002
+START_MUTATION_PROBABILITY = 0.002
 END_MUTATION_PROBABILITY = 0.005
 MUTATION_STEP = 0.001
 
@@ -43,32 +45,37 @@ def run_experiment(plotter: plot.Plotter, experiment_name: str,
 
         solver.solve()
 
-    plotter.plot_score_fill()
-
 
 if __name__ == "__main__":
     plotter = plot.Plotter()
 
     crossover_probability = START_CROSSOVER_PROBABILITY
-    mutation_probability = START_MUTATION_PROBABILITY
+    mutation_probability = DEFAULT_MUTATION_PROBABILITY
+
+    additional_info = f"Mut.: 0.{round(mutation_probability * 10000)}%"
 
     # Crossover experiments
     while crossover_probability <= END_CROSSOVER_PROBABILITY:
-        name = f"Crossover: {round(crossover_probability * 100)}%"
+        name = f"Cross.: {round(crossover_probability * 100)}%"
         run_experiment(plotter, name, crossover_probability, mutation_probability)
+        plotter.plot_score_fill(additional_info)
 
         crossover_probability += CROSSOVER_STEP
 
-    plotter.plot_experiment_boxplot("Crossover")
-
-    crossover_probability = START_CROSSOVER_PROBABILITY  # Reset crossover
+    plotter.plot_experiment_boxplot("Crossover", additional_info)
     plotter.clear_experiments()
+
+    crossover_probability = DEFAULT_CROSSOVER_PROBABILITY
+    mutation_probability = START_MUTATION_PROBABILITY
+
+    additional_info = f"Cross.: {round(crossover_probability * 100)}%"
 
     # Mutation experiments
     while mutation_probability <= END_MUTATION_PROBABILITY:
-        name = f"Mutation: 0.{round(mutation_probability * 1000)}%"
+        name = f"Mut.: 0.{round(mutation_probability * 10000)}%"
         run_experiment(plotter, name, crossover_probability, mutation_probability)
+        plotter.plot_score_fill(additional_info)
 
         mutation_probability += MUTATION_STEP
 
-    plotter.plot_experiment_boxplot("Mutation")
+    plotter.plot_experiment_boxplot("Mutation", additional_info)
