@@ -70,3 +70,6 @@ Przygotowałem również wykresy progresji dla każdej z badanych wartości. Chc
 Ciekawą obserwacją jaką można zauważyc obserwując powstały graf jest prędkość wzrostu wyniku. Przypomina funkcję logarytmiczną - szybki wzrost, a następnie bardzo powolne zbliżanie się do granicy.
 
 Wniosek jaki z tego wychodzi to wpływ ilości iteracji na dokładność. Po pewnym czasie kolejne iteracje jedynie zwiększają czas obliczeń z malejącą szansą na znalezienie optymalniejszego wyniku.
+
+Warto zwrócić uwagę na wykresy poszczególnych funkcji (w katalogu `results/`) w momencie początkowym, kiedy algorytm działa na losowych osobnikach. Wyniki oscylują wtedy ok. -80 000.
+
