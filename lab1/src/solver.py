@@ -133,3 +133,11 @@ class Solver:
                     individual.chromosome[index] = 1 if individual.chromosome[index] == 0 else 0
 
         return Population(individuals)
+
+    def get_parameters(self):
+        return {
+            "population_size": len(self._population.individuals),
+            "max_iterations": self._max_iterations,
+            "crossover_probability": self._crossover_probability,
+            "mutation_probability": self._mutation_probability
+        }
