@@ -4,10 +4,10 @@ from minimax import MiniMax
 from two_player_games.games.dots_and_boxes import DotsAndBoxes, Player
 
 
-SIZE = 4
-TRIES = 50
-START_DEPTH = 1
-END_DEPTH = 3
+SIZE = 5
+TRIES = 100
+START_DEPTH = 2
+END_DEPTH = 5
 
 SAVE_PATH = Path("results") / f"S{SIZE}"
 
@@ -43,8 +43,6 @@ def play_game(starting_player: Player, second_player: Player,
 
 
 if __name__ == "__main__":
-    SAVE_PATH.mkdir(parents=True, exist_ok=True)
-
     player1 = Player("1")
     player2 = Player("2")
 
@@ -79,5 +77,8 @@ if __name__ == "__main__":
                     "Ties"
                 ])
 
-            plt.savefig(SAVE_PATH / f"S{SIZE}.T{TRIES}.D1{p1_depth}.D2{p2_depth}.png")
+            save_path = SAVE_PATH / f"T{TRIES}"
+            save_path.mkdir(parents=True, exist_ok=True)
+
+            plt.savefig(save_path / f"D1_{p1_depth}.D2_{p2_depth}.png")
             plt.clf()
