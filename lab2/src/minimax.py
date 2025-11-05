@@ -1,11 +1,11 @@
 import math
 from dataclasses import dataclass
-from two_player_games.games.dots_and_boxes import DotsAndBoxesState, DotsAndBoxesMove, Player
+from two_player_games import State, Move, Player
 
 
 @dataclass
 class Result:
-    move: DotsAndBoxesMove
+    move: Move
     score: float
 
 
@@ -14,17 +14,17 @@ class MiniMax:
         self._depth = depth
         self._max_player: Player = None
 
-    def start_minimax(self, state: DotsAndBoxesState, max_player: Player,
+    def start_minimax(self, state: State, max_player: Player,
                       current_depth: int) -> Result:
         self._max_player = max_player
         return self._minimax(state, None, current_depth, -math.inf, math.inf)
 
-    def _minimax(self, state: DotsAndBoxesState, prev_move: DotsAndBoxesMove,
+    def _minimax(self, state: State, prev_move: Move,
                  current_depth: int, alpha: float, beta: float) -> Result:
         if state.is_finished() or current_depth <= 0:
             return Result(prev_move, state.get_scores()[self._max_player])
 
-        best_move: DotsAndBoxesMove = None
+        best_move: Move = None
 
         if state.get_current_player() == self._max_player:
             for move in state.get_moves():
