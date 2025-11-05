@@ -13,12 +13,12 @@ class Result:
 class MiniMax:
     def start_minimax(self, state: State, max_player: Player, depth: int) -> Result:
         self._max_player = max_player
-        return self._minimax(state, None, depth, -math.inf, math.inf)
+        return self._minimax(state, depth, -math.inf, math.inf)
 
-    def _minimax(self, state: State, prev_move: Move,
-                 current_depth: int, alpha: float, beta: float) -> Result:
+    def _minimax(self, state: State, current_depth: int,
+                 alpha: float, beta: float) -> Result:
         if state.is_finished() or current_depth <= 0:
-            return Result(prev_move, state.get_scores()[self._max_player])
+            return Result(None, state.get_scores()[self._max_player])
 
         best_moves: list[Move] = []
 
@@ -26,7 +26,7 @@ class MiniMax:
             for move in state.get_moves():
                 next_state = state.make_move(move)
 
-                result = self._minimax(next_state, move, current_depth - 1, alpha, beta)
+                result = self._minimax(next_state, current_depth - 1, alpha, beta)
                 if result.score > alpha:
                     alpha = result.score
                     best_moves = [move]
@@ -43,7 +43,7 @@ class MiniMax:
             for move in state.get_moves():
                 next_state = state.make_move(move)
 
-                result = self._minimax(next_state, move, current_depth - 1, alpha, beta)
+                result = self._minimax(next_state, current_depth - 1, alpha, beta)
                 if result.score < beta:
                     beta = result.score
                     best_moves = [move]
