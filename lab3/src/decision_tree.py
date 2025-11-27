@@ -11,7 +11,7 @@ class Node:
         value = data_row[self._attribute]
 
         if value not in self._branches.keys():
-            value = self._majority_class
+            return self._majority_class
 
         return self._branches[value].predict(data_row)
 

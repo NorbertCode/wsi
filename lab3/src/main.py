@@ -9,8 +9,8 @@ from dataset import Dataset
 START_TRAINING_PERCENTAGE = 60
 END_TRAINING_PERCENTAGE = 80
 START_DEPTH = 1
-END_DEPTH = 10
-TRIES = 10
+END_DEPTH = 5
+TRIES = 5
 
 value_modifications = {
     'age': (lambda age: age // (365 * 10)),
@@ -30,13 +30,13 @@ if __name__ == '__main__':
     for training_percentage in range(START_TRAINING_PERCENTAGE, END_TRAINING_PERCENTAGE, 10):
         plt.clf()
 
-        training_data, test_data = train_test_split(data, test_size=training_percentage / 100)
-
-        training_dataset = Dataset(training_data)
-        id3solver = ID3Solver('cardio', ['id'])
-
         total_accuracies = []
         for depth in range(START_DEPTH, END_DEPTH + 1):
+            training_data, test_data = train_test_split(data, test_size=training_percentage / 100)
+
+            training_dataset = Dataset(training_data)
+            id3solver = ID3Solver('cardio', ['id'])
+
             accuracies_per_depth = []
 
             for _ in range(TRIES):
@@ -63,5 +63,5 @@ if __name__ == '__main__':
         plt.boxplot(total_accuracies, label=[f'{i}' for i in range(START_DEPTH, END_DEPTH + 1)])
         plt.xlabel('Depth')
         plt.ylabel('Accuracy')
-        plt.title(f'{TRIES} Tries, {TRAINING_PERCENTAGE * 100}% Training data')
-        plt.savefig(Path('results/') / f'{TRIES}_{round(TRAINING_PERCENTAGE * 100)}')
+        plt.title(f'{TRIES} Tries, {training_percentage * 100}% Training data')
+        plt.savefig(Path('results/') / f'{TRIES}_{round(training_percentage)}')
