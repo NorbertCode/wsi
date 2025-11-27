@@ -32,19 +32,18 @@ if __name__ == '__main__':
 
         total_accuracies = []
         for depth in range(START_DEPTH, END_DEPTH + 1):
-            training_data, test_data = train_test_split(data, test_size=training_percentage / 100)
-
-            training_dataset = Dataset(training_data)
-            id3solver = ID3Solver('cardio', ['id'])
-
             accuracies_per_depth = []
 
             for _ in range(TRIES):
+                training_data, test_data = train_test_split(data, test_size=training_percentage / 100)
+
+                training_dataset = Dataset(training_data)
+                id3solver = ID3Solver('cardio', ['id'])
+
                 decision_tree = id3solver.run(training_dataset, depth)
 
                 predicted_values = []
                 for __, row in test_data.iterrows():
-                    print(row)
                     prediction = decision_tree.predict(row.to_dict())
                     predicted_values.append(prediction)
 
@@ -56,6 +55,7 @@ if __name__ == '__main__':
                         correct_predictions_sum += 1
 
                 accuracy = correct_predictions_sum / len(test_data)
+                print(accuracy)
                 accuracies_per_depth.append(accuracy)
 
             total_accuracies.append(accuracies_per_depth)
@@ -63,5 +63,5 @@ if __name__ == '__main__':
         plt.boxplot(total_accuracies, label=[f'{i}' for i in range(START_DEPTH, END_DEPTH + 1)])
         plt.xlabel('Depth')
         plt.ylabel('Accuracy')
-        plt.title(f'{TRIES} Tries, {training_percentage * 100}% Training data')
+        plt.title(f'{TRIES} Tries, {training_percentage}% Training data')
         plt.savefig(Path('results/') / f'{TRIES}_{round(training_percentage)}')
