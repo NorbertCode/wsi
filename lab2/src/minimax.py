@@ -20,38 +20,35 @@ class MiniMax:
         if state.is_finished() or current_depth <= 0:
             return Result(None, state.get_scores()[self._max_player])
 
-        best_moves: list[Move] = []
+        possible_moves = state.get_moves()
+        random.shuffle(possible_moves)
+
+        best_move: Move = None
 
         if state.get_current_player() == self._max_player:
-            for move in state.get_moves():
+            for move in possible_moves:
                 next_state = state.make_move(move)
 
                 result = self._minimax(next_state, current_depth - 1, alpha, beta)
                 if result.score > alpha:
                     alpha = result.score
-                    best_moves = [move]
-                elif result.score == alpha:
-                    best_moves.append(move)
+                    best_move = move
 
                 if beta <= alpha:
                     break
 
-            chosen_move = random.choice(best_moves) if len(best_moves) > 0 else None
-            return Result(chosen_move, alpha)
+            return Result(best_move, alpha)
 
         else:
-            for move in state.get_moves():
+            for move in possible_moves:
                 next_state = state.make_move(move)
 
                 result = self._minimax(next_state, current_depth - 1, alpha, beta)
                 if result.score < beta:
                     beta = result.score
-                    best_moves = [move]
-                elif result.score == beta:
-                    best_moves.append(move)
+                    best_move = move
 
                 if beta <= alpha:
                     break
 
-            chosen_move = random.choice(best_moves) if len(best_moves) > 0 else None
-            return Result(chosen_move, beta)
+            return Result(best_move, beta)

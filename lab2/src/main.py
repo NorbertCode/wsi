@@ -4,10 +4,10 @@ from minimax import MiniMax
 from two_player_games.games.dots_and_boxes import DotsAndBoxes, Player
 
 
-SIZE = 5
+SIZE = 4
 TRIES = 100
-START_DEPTH = 2
-END_DEPTH = 5
+START_DEPTH = 1
+END_DEPTH = 4
 
 SAVE_PATH = Path("results") / f"S{SIZE}"
 
