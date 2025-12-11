@@ -15,6 +15,8 @@ Te same eksperymenty były wykonane dla funkcji Ackleya jedno- i dwuwymiarowej.
 
 Polegały one na wykonaniu 1000 powtórzeń znalezienia minimum, za każdym razem losując nowe parametry startowe, dla każdej wartości `step` między `0.001` a `0.02` co krok równy `0.001`.
 
+Algorytm był kończony w momencie osiągnięcie kryterium zbieżności ustalonego na `10^-8`.
+
 Parametry losowe były generowane jako liczba losowa zmiennoprzecinkowa pomiędzy `-1` i `1` dla każdego wymiaru funkcji.
 
 Dla każdej wartości `step` zbierana była średnia wyników oraz ilości iteracji potrzebnych do odnalezienia wyniku.
