@@ -1,6 +1,6 @@
 import math
 from dataset import Dataset
-from decision_tree import Node, LeafNode
+from decision_tree import Node
 
 
 class ID3Solver:
@@ -11,10 +11,10 @@ class ID3Solver:
     def run(self, dataset: Dataset, depth: int):
         target_values = dataset.possible_attribute_values(self._target_attribute)
         if len(target_values) == 1:
-            return LeafNode(target_values[0])
+            return Node.create_leaf(target_values[0])
 
         if len(dataset.attributes()) - 1 <= 0 or depth <= 0:  # -1 to account for target
-            return LeafNode(self._get_majority_class(dataset))
+            return Node.create_leaf(self._get_majority_class(dataset))
 
         best_attribute = ''
         best_information_gain = -math.inf
@@ -34,7 +34,7 @@ class ID3Solver:
         for value in dataset.possible_attribute_values(best_attribute):
             subset = dataset.subset(best_attribute, value)
             if subset.length() <= 0:
-                tree.add_branch(value, LeafNode(self._get_majority_class(dataset)))
+                tree.add_branch(value, Node.create_leaf(self._get_majority_class(dataset)))
             else:
                 subtree = subset.remove_column(best_attribute)
                 tree.add_branch(value, self.run(subtree, depth - 1))
