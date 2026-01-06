@@ -1,8 +1,8 @@
 import numpy as np
 from util import softmax
 from typing import Callable
-from layers import InputLayer, Layer
 from errors import IncorrectInputLayerSizeError
+from layers import InputLayer, Layer, DropoutLayer
 
 
 class NeuralNetwork:
@@ -10,7 +10,8 @@ class NeuralNetwork:
                  cost_function: Callable[[np.ndarray, np.ndarray], np.ndarray],
                  cost_derivative: Callable[[np.ndarray, np.ndarray], np.ndarray],
                  activation_function: Callable[[np.ndarray], np.ndarray],
-                 activation_derivative: Callable[[np.ndarray], np.ndarray]):
+                 activation_derivative: Callable[[np.ndarray], np.ndarray],
+                 dropout_rate: float = 0):
         """
         Layers are created based on layers_sizes. layers_sizes = [6, 5, 4, 3]
         will results in input layer of size 6, 2 hidden layers (with sizes
@@ -19,21 +20,32 @@ class NeuralNetwork:
         self._input_layer = InputLayer(layers_sizes[0])
         self._layers = []
 
+        self._optimizer = optimizer
+        self._cost_function = cost_function
+        self._cost_derivative = cost_derivative
+        self._activation_derivative = activation_derivative
+
+        current_source = self._input_layer
+
         for i in range(1, len(layers_sizes)):
             is_last = (i == len(layers_sizes) - 1)
             act_func = softmax if is_last else activation_function
 
             layer = Layer(
                 layers_sizes[i],
-                self._input_layer if i <= 1 else self._layers[-1],
+                current_source,
                 act_func
             )
             self._layers.append(layer)
+            current_source = layer
 
-        self._optimizer = optimizer
-        self._cost_function = cost_function
-        self._cost_derivative = cost_derivative
-        self._activation_derivative = activation_derivative
+            if not is_last and dropout_rate > 0:
+                dropout = DropoutLayer(dropout_rate)
+                dropout.previous_layer = layer
+                dropout.values = np.zeros_like(layer.values)
+                self._layers.append(dropout)
+                current_source = dropout
+
 
     def predict(self, input_layer_values: np.ndarray, training: bool = False) -> np.ndarray:
         if len(input_layer_values) != len(self._input_layer.values):
@@ -75,7 +87,8 @@ class NeuralNetwork:
 
             if i > 0:
                 delta_vector[i - 1] = (curr_layer.weights.T @ delta_vector[i])
-                delta_vector[i - 1] *= self._activation_derivative(curr_layer.previous_layer.preactivation_values)
+                if hasattr(curr_layer.previous_layer, 'preactivation_values'):
+                    delta_vector[i - 1] *= self._activation_derivative(curr_layer.previous_layer.preactivation_values)
 
         for i in range(len(self._layers)):
             if delta_weights[i] is not None:

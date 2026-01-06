@@ -72,6 +72,7 @@ class DropoutLayer:
         self.p = probability
         self.mask = None
         self.values = None
+        self.previous_layer = None
 
     def forward(self, x, training=True):
         if training and self.p > 0:
