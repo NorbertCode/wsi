@@ -17,3 +17,22 @@ def square_error(predicted: np.ndarray, correct: np.ndarray) -> np.ndarray:
 
 def square_error_derivative(predicted: np.ndarray, correct: np.ndarray) -> np.ndarray:
     return 2 * (predicted - correct)
+
+
+def softmax(z: np.ndarray) -> np.ndarray:
+    """Softmax activation for the output layer."""
+    shift_z = z - np.max(z)
+    exps = np.exp(shift_z)
+    return exps / np.sum(exps)
+
+def cross_entropy(predicted: np.ndarray, correct: np.ndarray) -> float:
+    """Calculates the loss between predicted probabilities and one-hot labels."""
+    predicted = np.clip(predicted, 1e-15, 1.0)
+    return -np.sum(correct * np.log(predicted))
+
+def cross_entropy_derivative(predicted: np.ndarray, correct: np.ndarray) -> np.ndarray:
+    """
+    Derivative of Softmax + Cross-Entropy.
+    Mathematicallly, it simplifies to (P - Y).
+    """
+    return predicted - correct
