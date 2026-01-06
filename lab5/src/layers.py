@@ -65,3 +65,22 @@ class Layer:
 
     def __repr__(self):
         return f'{self._size}\n{repr(self._previous_layer)}'
+
+
+class DropoutLayer:
+    def __init__(self, probability):
+        self.p = probability
+        self.mask = None
+        self.values = None
+
+    def forward(self, x, training=True):
+        if training and self.p > 0:
+            self.mask = (np.random.rand(*x.shape) > self.p) / (1.0 - self.p)
+            self.values = x * self.mask
+        else:
+            self.mask = np.ones_like(x)
+            self.values = x
+        return self.values
+
+    def backward(self, grad_output):
+        return grad_output * self.mask
