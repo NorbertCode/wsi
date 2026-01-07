@@ -5,7 +5,7 @@ from sklearn.metrics import confusion_matrix
 import numpy as np
 
 
-def plot_comparison(histories):
+def plot_comparison(histories, filename: str):
     """
     Plots a comparison of validation accuracy for all conducted experiments.
     """
@@ -21,10 +21,10 @@ def plot_comparison(histories):
     plt.legend(loc='lower right')
     plt.grid(True, linestyle='--', alpha=0.7)
     plt.tight_layout()
-    plt.show()
+    plt.savefig(f'../results/{filename}')
 
 
-def plot_confusion_matrix(network, X_test, y_test, class_names):
+def plot_confusion_matrix(network, X_test, y_test, class_names, filename: str):
     """
     Generates a heatmap of the confusion matrix.
     """
@@ -48,7 +48,7 @@ def plot_confusion_matrix(network, X_test, y_test, class_names):
     plt.title('Confusion Matrix - Wine Quality Classification')
     plt.ylabel('Actual Quality')
     plt.xlabel('Predicted Quality')
-    plt.show()
+    plt.savefig(f'../results/{filename}')
 
 
 def run_experiment(name, nn, train_data, val_data, epochs=50):

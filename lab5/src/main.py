@@ -48,7 +48,7 @@ results_to_compare1 = {
     "Adam Optimized": hist_adam_opt
 }
 
-plot_comparison(results_to_compare1)
+plot_comparison(results_to_compare1, 'sgd_adam_comparison')
 
 
 # --- Regularization Analysis (L1, L2, and Dropout) ---
@@ -105,7 +105,7 @@ results_to_compare2 = {
     "Model Dropout": hist_dropout
 }
 
-plot_comparison(results_to_compare2)
+plot_comparison(results_to_compare2, 'regularization_comparison')
 
 
 # --- Combining everything ---
@@ -122,4 +122,4 @@ nn_final = NeuralNetwork(
 
 hist_final = run_experiment("Final Optimized Model", nn_final, (X_train, y_train), (X_val, y_val))
 
-plot_confusion_matrix(nn_final, X_test, y_test, class_names)
+plot_confusion_matrix(nn_final, X_test, y_test, class_names, 'optimized_model')
