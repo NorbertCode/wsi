@@ -46,7 +46,6 @@ class NeuralNetwork:
                 self._layers.append(dropout)
                 current_source = dropout
 
-
     def predict(self, input_layer_values: np.ndarray, training: bool = False) -> np.ndarray:
         if len(input_layer_values) != len(self._input_layer.values):
             raise IncorrectInputLayerSizeError(len(input_layer_values), len(self._input_layer.values))

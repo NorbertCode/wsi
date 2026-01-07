@@ -63,9 +63,6 @@ class Layer:
     def set_previous_layer(self, previous_layer: Union['Layer', InputLayer]):
         self._previous_layer = previous_layer
 
-    def __repr__(self):
-        return f'{self._size}\n{repr(self._previous_layer)}'
-
 
 class DropoutLayer:
     def __init__(self, probability):
