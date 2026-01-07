@@ -59,6 +59,8 @@ L2 działa na podobnej zasadzie co L1, lecz zamiast liniowo kara kwadratowo. Ma�
 
 Dropout, czyli najlepiej działąjący typ w tym wypadku, polega na całkowitym wyłączeniu części neuronów (tutaj 20%) podczas trenowania. Skutkuje to wymuszeniem na modelu nie poleganiu na "powiązaniach" między neuronami a generowaniu bardziej ogólnych ścieżek.
 
+W przypadku regularyzacji L1 zaobserwowano zjawisko zbyt silnego tłumienia wag w późniejszej fazie treningu, co doprowadziło do spadku celności. Regularyzacja L2 i Dropout okazały się bardziej stabilne dla tego problemu.
+
 ### 3. Zoptymalizowana sieć neuronowa
 
 Na podstawie powyższych eksperymentów dobraliśmy parametry najbardziej zwiększające dokładność sieci - Adam (learning rate=0.001, l2=0.001) oraz Dropout
@@ -70,3 +72,15 @@ Oto wyniki na zbiorze testowym:
 Jak widać, większość przewidywań modelu skupia się na diagonali, rzadko lub lekko wykraczając poza nią.
 
 To oznacza, że model w większości przypadków klasyfikuje jakość poprawnie, czasami myląc się o jeden punkt, rzadko o więcej.
+
+Mimo skupienia wyników na diagonali, macierz pomyłek wykazuje, że model ma trudności z klasyfikacją ocen skrajnych (np. jakość 1 lub 5), co wynika z małej liczby tych próbek w zbiorze. 
+
+W celu poprawy jakości klasyfikacji dla najmniej licznych klas, można zastosować techniki takie jak oversampling (sztuczne powielenie rzadkich próbek) lub class weighting (nadanie większej wagi błędom popełnianym na rzadkich klasach w funkcji kosztu). Porównując to z siecią bazową przygotowaną w ramach ćwiczenia, model zoptymalizowany wykazuje wyższą ogólną skuteczność, jednak w obu przypadkach problem ignorowania klas mniejszościowych pozostaje widoczny ze względu na silne niezbalansowanie zbioru danych.
+
+### 4. Wnioski
+
+Algorytm Adam pozwolił na uzyskanie stabilniejszej i szybszej zbieżności błędu w porównaniu do standardowego SGD. Potwierdza to skuteczność metod adaptacyjnych, które automatycznie dostosowują krok uczenia, ułatwiając sieci znalezienie optymalnych wag.
+
+Mechanizm Dropout oraz regularyzacja L2 znacząco poprawiły zdolność modelu do generalizacji. Pozwoliło to na podniesienie celności walidacyjnej o kilka punktów procentowych i skutecznie ograniczyło zjawisko overfittingu.
+
+Największym ograniczeniem precyzji nie jest architektura sieci, lecz niezbalansowanie zbioru danych. Macierz pomyłek pokazuje, że sieć nauczyła się ogólnych zależności, ale ze względu na przewagę liczebną win o średniej jakości, wykazuje tendencję do faworyzowania tych klas. Rozwiązaniem tego problemu mogłoby być zastosowanie technik takich jak oversampling.
