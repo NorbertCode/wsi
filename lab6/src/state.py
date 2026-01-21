@@ -1,14 +1,15 @@
 from dataclasses import dataclass
 
 
-@dataclass
+@dataclass(frozen=True)
 class Action:
     action: any
 
 
-@dataclass
+@dataclass(frozen=True)
 class State:
-    actions: list[Action]
+    id: any
+    actions: tuple[Action]
 
 
 @dataclass(frozen=True, slots=True)
