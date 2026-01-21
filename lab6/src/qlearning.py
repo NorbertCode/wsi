@@ -1,15 +1,13 @@
 import random
-from typing import Callable
 from state import Action, State, StateActionPair
 
 
 class QLearning:
     def __init__(self, learning_rate: float, exploration_rate: float,
-                 discount_factor: float, reward_function: Callable):
+                 discount_factor: float):
         self._learning_rate = learning_rate
         self._exploration_rate = exploration_rate
         self._discount_factor = discount_factor
-        self._reward_function = reward_function
 
         self._current_state: State = None
         self._qtable: dict[StateActionPair, float] = {}
