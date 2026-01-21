@@ -4,10 +4,13 @@ from state import Action, State, StateActionPair
 
 class QLearning:
     def __init__(self, learning_rate: float, exploration_rate: float,
-                 discount_factor: float):
+                 discount_factor: float, decay_rate: float = 0.9,
+                 min_exploration: float = 0.05):
         self._learning_rate = learning_rate
         self._exploration_rate = exploration_rate
         self._discount_factor = discount_factor
+        self._decay_rate = decay_rate
+        self._min_exploration = min_exploration
 
         self._current_state: State = None
         self._qtable: dict[StateActionPair, float] = {}
@@ -44,8 +47,16 @@ class QLearning:
 
         self._current_state = next_state
 
+        self._decay_exploration()
+
+    def _decay_exploration(self):
+        self._exploration_rate = max(
+            self._min_exploration,
+            self._exploration_rate * self._decay_rate
+        )
+
     def _get_q_value(self, state_action_pair: StateActionPair) -> float:
         if state_action_pair not in self._qtable:
-            self._qtable[state_action_pair] = 0
+            self._qtable[state_action_pair] = 1
 
         return self._qtable[state_action_pair]
