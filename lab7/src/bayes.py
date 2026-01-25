@@ -1,7 +1,6 @@
 class Bayes:
     def __init__(self):
-        # { class: { feature: count } }
-        self._data: dict[any, dict[any, int]] = {}
+        self._data: dict[any, dict[any, int]] = {}  # { class: { feature: count } }
         self._data_counts: dict[any, int] = {}
         self._vocabulary: set[any] = set()
 
@@ -33,3 +32,16 @@ class Bayes:
                 class_probabilities[data_class] *= probability
 
         return max(class_probabilities, key=class_probabilities.get)
+
+    def get_top_class(self, data_class: any, n: int) -> tuple[list[any], list[int]]:
+        # Returns tuple (list[feature], list[feature_count])
+
+        features = sorted(self._data[data_class], key=self._data[data_class].get, reverse=True)[:n]
+        feature_counts = [self._data[data_class][feature] for feature in features]
+
+        return (features, feature_counts)
+
+    def clear(self):
+        self._data.clear()
+        self._data_counts.clear()
+        self._vocabulary.clear()
